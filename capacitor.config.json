@@ -1,0 +1,7 @@
+{
+  "appId": "com.rahim025.jarvisadmin",
+  "appName": "JARVIS Admin",
+  "webDir": "www",
+  "backgroundColor": "#02070D",
+  "server": { "androidScheme": "https" }
+}
