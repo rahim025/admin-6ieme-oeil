@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>J.A.R.V.I.S. · 6ième Œil</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#02070D;--panel:rgba(6,24,38,.78);--cy:#00E5FF;--gold:#FFB300;--red:#FF3B30;--ink:#D6F6FF;--mute:#6FA3B5;--line:rgba(0,229,255,.28)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Rajdhani,system-ui,sans-serif;font-size:16px;padding:16px;
+ background:radial-gradient(ellipse at 50% -10%,rgba(0,229,255,.18),transparent 60%),linear-gradient(rgba(0,229,255,.05) 1px,transparent 1px) 0 0/100% 32px,linear-gradient(90deg,rgba(0,229,255,.05) 1px,transparent 1px) 0 0/32px 100%,var(--bg)}
+.wrap{max-width:780px;margin:auto}
+h1,h2,.num{font-family:Orbitron,Rajdhani,sans-serif}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+h1{font-size:1.05rem;letter-spacing:.18em;margin:0;color:var(--cy);text-shadow:0 0 12px var(--cy)}
+h1 small{display:block;font-family:Rajdhani;font-size:.8rem;letter-spacing:.2em;color:var(--mute);margin-top:3px}
+.reactor{width:54px;height:54px;flex:none;filter:drop-shadow(0 0 8px var(--cy))}
+.ring1{transform-origin:50% 50%;animation:spin 9s linear infinite}.ring2{transform-origin:50% 50%;animation:spin 5s linear infinite reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.55}}
+.core{animation:pulse 2.4s ease-in-out infinite}
+.panel{position:relative;background:var(--panel);border:1px solid var(--line);padding:14px;margin-bottom:14px;backdrop-filter:blur(4px)}
+.panel::before,.panel::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--cy)}
+.panel::before{top:-2px;left:-2px;border-right:0;border-bottom:0}.panel::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.label{font-size:.78rem;letter-spacing:.22em;color:var(--mute);text-transform:uppercase;margin-bottom:8px}
+input,button{font:inherit;color:var(--ink);background:rgba(0,229,255,.06);border:1px solid var(--line);padding:12px 14px;width:100%;margin-bottom:10px;border-radius:0;outline:0}
+input:focus{border-color:var(--cy);box-shadow:0 0 12px rgba(0,229,255,.4)}
+button{background:linear-gradient(90deg,var(--red),var(--gold));color:#190500;font-weight:700;letter-spacing:.16em;text-transform:uppercase;border:0;cursor:pointer}
+button.alt{background:transparent;color:var(--cy);border:1px solid var(--cy)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.c{text-align:center;padding:12px 6px}.c .num{display:block;font-size:1.9rem;font-weight:800;color:var(--gold);text-shadow:0 0 14px rgba(255,179,0,.6)}
+.c span.t{font-size:.7rem;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+#chart{display:flex;align-items:flex-end;gap:8px;height:110px}
+.bar{flex:1;text-align:center;font-size:.7rem;color:var(--mute)}
+.bar i{display:block;margin:0 auto 4px;width:100%;background:linear-gradient(0deg,rgba(0,229,255,.25),var(--cy));box-shadow:0 0 10px rgba(0,229,255,.5);min-height:3px}
+.bar.sel i{background:linear-gradient(0deg,rgba(255,179,0,.3),var(--gold));box-shadow:0 0 12px rgba(255,179,0,.7)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 6px;text-align:left;border-bottom:1px solid rgba(0,229,255,.14)}
+th{font-size:.72rem;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;font-weight:500}
+td.n,th.n{text-align:right}td.n{color:var(--gold);font-family:Orbitron;font-size:.9rem}
+tr.u{cursor:pointer}tr.u:hover,tr.u:active{background:rgba(0,229,255,.1)}
+.err{color:var(--red);min-height:1.3em}.mute{color:var(--mute);font-size:.9rem}
+.scan{height:2px;background:linear-gradient(90deg,transparent,var(--cy),transparent);animation:scan 2.8s ease-in-out infinite;margin:8px 0 16px}
+@keyframes scan{0%,100%{transform:scaleX(.2);opacity:.3}50%{transform:scaleX(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,229,255,.045) 0 1px,transparent 1px 3px);z-index:50}
+.hud-bg{position:fixed;inset:0;z-index:-1;display:flex;align-items:center;justify-content:center;opacity:.2;pointer-events:none}
+.hud-bg svg{width:min(130vw,920px);animation:spin 70s linear infinite}
+.sweep{position:fixed;left:0;right:0;height:120px;top:-120px;background:linear-gradient(180deg,transparent,rgba(0,229,255,.13),transparent);animation:sweepy 6s linear infinite;pointer-events:none;z-index:40}
+@keyframes sweepy{to{transform:translateY(calc(100vh + 120px))}}
+.status{display:flex;justify-content:space-between;gap:8px;font-size:.72rem;letter-spacing:.16em;color:var(--mute);margin-bottom:14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2EFF8B;box-shadow:0 0 8px #2EFF8B;margin-right:6px;animation:pulse 1.4s infinite}
+.panel{animation:glow 4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 18px rgba(0,229,255,.22) inset,0 0 14px rgba(0,229,255,.16)}}
+#boot,#brief{position:fixed;inset:0;background:#02070D;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:Orbitron;letter-spacing:.16em;font-size:.78rem;color:var(--cy);text-align:center;padding:20px}
+#boot[hidden],#brief[hidden]{display:none}
+#boot div{opacity:0;animation:fadein .4s forwards}
+#boot svg{width:120px;height:120px;margin-bottom:14px;filter:drop-shadow(0 0 14px var(--cy))}
+@keyframes fadein{to{opacity:1}}
+.typing::after{content:"▌";color:var(--cy);animation:pulse 1s infinite}
+#brief button{max-width:320px;margin:6px 0 0}
+#brief h2{font-size:1rem;letter-spacing:.24em;margin:0 0 10px;color:var(--gold);text-shadow:0 0 12px rgba(255,179,0,.6)}
+#brief svg{width:100px;height:100px;filter:drop-shadow(0 0 14px var(--cy))}
+.bl{opacity:0;animation:fadein .5s forwards;font-family:Rajdhani,sans-serif;font-size:1.15rem;letter-spacing:.06em;color:var(--ink)}
+#bl{margin-bottom:12px}
+#brief{justify-content:flex-start;overflow-y:auto;padding:28px 16px 40px}
+#brief svg{width:70px;height:70px}
+#bl{width:100%;max-width:520px;text-align:left}
+.bl{font-size:1rem;margin:3px 0}
+.bh{color:var(--gold);font-family:Orbitron,sans-serif;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:3px}
+</style>
+</head>
+<body>
+<div class="hud-bg"><svg viewBox="0 0 400 400" fill="none" stroke="#00E5FF" aria-hidden="true"><circle cx="200" cy="200" r="190" stroke-width="2" stroke-dasharray="3 9"/><circle cx="200" cy="200" r="160" stroke-width="6" stroke-dasharray="60 20" opacity=".6"/><circle cx="200" cy="200" r="125" stroke-width="2"/><circle cx="200" cy="200" r="90" stroke-width="10" stroke-dasharray="4 14" opacity=".7"/></svg></div>
+<div class="sweep"></div>
+<div id="boot" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#00E5FF" stroke-width="2" opacity=".5"/><g class="ring1" fill="none" stroke="#00E5FF" stroke-width="5" stroke-dasharray="14 8"><circle cx="50" cy="50" r="36"/></g><g class="ring2" fill="none" stroke="#FFB300" stroke-width="3" stroke-dasharray="6 10"><circle cx="50" cy="50" r="26"/></g><circle class="core" cx="50" cy="50" r="13" fill="#CFF8FF"/></svg><div style="animation-delay:.2s">VÉRIFICATION BIOMÉTRIQUE… OK</div><div style="animation-delay:.8s">CONNEXION AU SERVEUR… OK</div><div style="animation-delay:1.4s">CHARGEMENT DES MODULES… OK</div><div style="animation-delay:2s;color:var(--gold)">ACCÈS AUTORISÉ</div></div>
+<div class="wrap">
+<header>
+  <svg class="reactor" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#00E5FF" stroke-width="2" opacity=".5"/>
+    <g class="ring1" fill="none" stroke="#00E5FF" stroke-width="5" stroke-dasharray="14 8"><circle cx="50" cy="50" r="36"/></g>
+    <g class="ring2" fill="none" stroke="#FFB300" stroke-width="3" stroke-dasharray="6 10"><circle cx="50" cy="50" r="26"/></g>
+    <circle class="core" cx="50" cy="50" r="13" fill="#CFF8FF"/>
+  </svg>
+  <h1>J.A.R.V.I.S.<small>6IÈME ŒIL · CENTRE DE CONTRÔLE</small></h1>
+</header>
+<div class="status"><span><i class="dot"></i>SYSTÈME EN LIGNE</span><span id="clock"></span></div>
+
+<div id="brief" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#00E5FF" stroke-width="2" opacity=".5"/><g class="ring1" fill="none" stroke="#00E5FF" stroke-width="5" stroke-dasharray="14 8"><circle cx="50" cy="50" r="36"/></g><g class="ring2" fill="none" stroke="#FFB300" stroke-width="3" stroke-dasharray="6 10"><circle cx="50" cy="50" r="26"/></g><circle class="core" cx="50" cy="50" r="13" fill="#CFF8FF"/></svg><h2>BILAN DE LA SITUATION</h2><div id="bl"></div><button id="enterBtn">Ouvrir le tableau de bord</button><button class="alt" id="again">🔊 Réécouter le bilan</button></div>
+
+<div id="login" class="panel">
+  <div class="label">Authentification requise</div><div class="scan"></div>
+  <input id="em" type="email" placeholder="Identifiant (email)" autocomplete="username">
+  <input id="pw" type="password" placeholder="Code d'accès" autocomplete="current-password">
+  <button id="go">Accéder au système</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app" hidden>
+  <p class="mute" id="greet" style="margin:0 0 12px;min-height:1.3em"></p>
+  <div class="panel"><div class="label">Date de l'analyse</div><input id="day" type="date" style="margin:0"></div>
+  <div class="cards">
+    <div class="panel c"><span class="num" id="s1">0</span><span class="t">Utilisateurs actifs</span></div>
+    <div class="panel c"><span class="num" id="s2">0</span><span class="t">Pubs vues</span></div>
+    <div class="panel c"><span class="num" id="s3">0</span><span class="t">Inscrits</span></div>
+  </div>
+  <div class="panel"><div class="label">Activité · 7 derniers jours</div><div id="chart"></div></div>
+  <div class="panel"><input id="q" placeholder="Rechercher un utilisateur…" style="margin-bottom:12px"><div id="view"></div></div>
+  <button class="alt" id="reload">Actualiser les données</button>
+</div>
+</div>
+
+<script>
+const KEY="AIzaSyCybc6QnoYlnOkjgIHlIN8oknG8wygqkC4", PID="ieme-oeil";
+const DB=`https://firestore.googleapis.com/v1/projects/${PID}/databases/(default)/documents:runQuery`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let token="", daily=[], users=0, who=null;
+const iso=d=>{const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`};
+const today=()=>iso(new Date());
+function count(el,to){const from=+el.textContent||0,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/600);el.textContent=Math.round(from+(to-from)*k);if(k<1)requestAnimationFrame(f)})(t0)}
+
+$("go").onclick=async()=>{
+  $("err").textContent="";
+  const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("em").value.trim(),password:$("pw").value,returnSecureToken:true})});
+  const j=await r.json();
+  if(!r.ok){$("err").textContent="Accès refusé. Identifiants incorrects.";return}
+  token=j.idToken;$("pw").value="";enter();
+};
+
+async function query(col){
+  const r=await fetch(DB,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],limit:10000}})});
+  if(!r.ok) throw new Error("Accès refusé");
+  return (await r.json()).filter(x=>x.document).map(x=>x.document.fields||{});
+}
+const val=f=>f?(f.stringValue??f.integerValue??0):"";
+
+async function load(){
+  $("view").textContent="Analyse en cours…";
+  try{
+    daily=(await query("daily")).map(f=>({uid:val(f.uid),nom:val(f.nom),prenom:val(f.prenom),date:val(f.date),b:+val(f.banniere)||0,i:+val(f.plein_ecran)||0}));
+    users=(await query("users")).length;
+  }catch(e){$("view").textContent="Erreur : "+e.message;return}
+  render();
+}
+
+function chart(){
+  const sel=$("day").value,days=[];
+  for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push(iso(d))}
+  const tot=days.map(d=>daily.filter(r=>r.date===d).reduce((t,r)=>t+r.b+r.i,0)),max=Math.max(1,...tot);
+  $("chart").innerHTML=days.map((d,k)=>`<div class="bar${d===sel?" sel":""}"><i style="height:${Math.round(tot[k]/max*80)}px"></i>${tot[k]}<br>${d.slice(8)}/${d.slice(5,7)}</div>`).join("");
+}
+
+function render(){
+  const q=$("q").value.trim().toLowerCase(),name=r=>(r.prenom+" "+r.nom).trim();
+  chart();
+  if(who){
+    const rows=daily.filter(r=>r.uid===who).sort((a,b)=>b.date.localeCompare(a.date));
+    count($("s1"),rows.length);count($("s2"),rows.reduce((t,r)=>t+r.b+r.i,0));count($("s3"),users);
+    $("view").innerHTML=`<button class="alt" id="back">← Retour</button><div class="label">Dossier : ${esc(rows[0]?name(rows[0]):"")}</div><table><tr><th>Jour</th><th class="n">Bannières</th><th class="n">Plein écran</th><th class="n">Total</th></tr>${rows.map(r=>`<tr><td>${esc(r.date)}</td><td class="n">${r.b}</td><td class="n">${r.i}</td><td class="n">${r.b+r.i}</td></tr>`).join("")}</table>`;
+    $("back").onclick=()=>{who=null;render()};return;
+  }
+  const rows=daily.filter(r=>r.date===$("day").value&&(!q||name(r).toLowerCase().includes(q))).sort((a,b)=>(b.b+b.i)-(a.b+a.i));
+  count($("s1"),rows.length);count($("s2"),rows.reduce((t,r)=>t+r.b+r.i,0));count($("s3"),users);
+  $("view").innerHTML=rows.length?`<table><tr><th>Utilisateur</th><th class="n">Pubs vues</th></tr>${rows.map(r=>`<tr class="u" data-u="${esc(r.uid)}"><td>${esc(name(r))}</td><td class="n">${r.b+r.i}</td></tr>`).join("")}</table><p class="mute">Touche une ligne pour ouvrir le dossier d'un utilisateur.</p>`:`<p class="mute">Aucune activité détectée ce jour-là.</p>`;
+  document.querySelectorAll("tr.u").forEach(tr=>tr.onclick=()=>{who=tr.dataset.u;render()});
+}
+async function enter(){
+  $("login").hidden=true;$("day").value=today();$("boot").hidden=false;
+  await Promise.all([load(),new Promise(r=>setTimeout(r,2600))]);
+  $("boot").hidden=true;showBrief();
+}
+let spoken="";
+function summary(){
+  const t=today(),y=iso(new Date(Date.now()-864e5)),h=new Date().getHours();
+  const pl=(n,a,b)=>n+" "+(n>1?b:a),nm=r=>(r.prenom+" "+r.nom).trim(),tot=r=>r.b+r.i;
+  const sum=(rs,f)=>rs.reduce((a,x)=>a+f(x),0),day=d=>daily.filter(x=>x.date===d);
+  const fr=d=>new Date(d+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const A=day(t),B=day(y),pa=sum(A,tot),pb=sum(B,tot),ba=sum(A,x=>x.b),ia=sum(A,x=>x.i);
+  const days=[];for(let k=0;k<7;k++)days.push(iso(new Date(Date.now()-k*864e5)));
+  const W=daily.filter(x=>days.includes(x.date)),pw=sum(W,tot),avg=Math.round(pw/7);
+  const best=days.map(d=>({d,p:sum(day(d),tot)})).sort((a,b)=>b.p-a.p)[0];
+  const by={};W.forEach(r=>{const o=by[r.uid]||(by[r.uid]={n:nm(r),p:0,j:0});o.p+=tot(r);o.j++});
+  const rank=Object.values(by).sort((a,b)=>b.p-a.p).slice(0,3);
+  const first={};daily.forEach(r=>{if(!first[r.uid]||r.date<first[r.uid])first[r.uid]=r.date});
+  const newT=Object.values(first).filter(d=>d===t).length;
+  const anon=new Set(daily.filter(r=>r.nom==="Anonyme").map(r=>r.uid)).size;
+  const seen=new Set(daily.map(r=>r.uid)).size,never=Math.max(0,users-seen);
+  const evo=pb?Math.round((pa-pb)/pb*100):null;
+  const topA=[...A].sort((a,b)=>tot(b)-tot(a)).slice(0,3);
+  const L=[{h:"Aujourd'hui"}],al=[];
+  L.push(pl(A.length,"utilisateur actif","utilisateurs actifs"));
+  L.push(pl(pa,"publicité vue","publicités vues")+" ("+ba+" bannières, "+ia+" plein écran)");
+  L.push(pl(newT,"nouvel utilisateur","nouveaux utilisateurs")+" aujourd'hui");
+  topA.forEach((r,i)=>L.push((i+1)+". "+nm(r)+" : "+tot(r)));
+  L.push({h:"Hier"});
+  L.push(pl(B.length,"utilisateur actif","utilisateurs actifs")+", "+pl(pb,"publicité vue","publicités vues"));
+  L.push(evo===null?"Pas de comparaison possible":"Évolution : "+(evo>0?"+":"")+evo+" %");
+  L.push({h:"7 derniers jours"});
+  L.push(pl(pw,"publicité vue","publicités vues")+" au total, environ "+avg+" par jour");
+  L.push("Meilleur jour : "+fr(best.d)+" ("+best.p+")");
+  L.push({h:"Classement de la semaine"});
+  rank.forEach((r,i)=>L.push((i+1)+". "+r.n+" : "+r.p+" pubs sur "+pl(r.j,"jour","jours")));
+  L.push({h:"Communauté"});
+  L.push(pl(users,"inscrit","inscrits")+", dont "+pl(anon,"anonyme","anonymes"));
+  if(never>0)al.push(pl(never,"inscrit n'a","inscrits n'ont")+" jamais vu de publicité");
+  if(!A.length&&h>=12)al.push("Aucune activité enregistrée aujourd'hui");
+  if(evo!==null&&evo<=-50)al.push("Forte baisse par rapport à hier");
+  if(al.length){L.push({h:"Alertes"});al.forEach(x=>L.push(x))}
+  let say=(h<18?"Bonjour":"Bonsoir")+", Monsieur. Voici le bilan détaillé de la situation. ";
+  if(!A.length)say+="Aucune activité n'a été enregistrée aujourd'hui pour le moment. ";
+  else{
+    say+=`Aujourd'hui, ${pl(A.length,"utilisateur actif a","utilisateurs actifs ont")} vu ${pl(pa,"publicité","publicités")}, dont ${ba} bannières et ${ia} publicités plein écran. `;
+    if(newT)say+=`${pl(newT,"nouvel utilisateur","nouveaux utilisateurs")} ${newT>1?"sont apparus":"est apparu"} aujourd'hui. `;
+    if(evo===null)say+="Hier, il n'y a eu aucune activité. ";
+    else say+=evo===0?"C'est stable par rapport à hier. ":`Par rapport à hier, c'est une ${evo>0?"hausse":"baisse"} de ${Math.abs(evo)} pour cent. `;
+    say+="Le podium du jour : "+topA.map(r=>nm(r)+", "+tot(r)+" publicités").join(" ; ")+". ";
+  }
+  say+=`Sur les 7 derniers jours, ${pl(pw,"publicité a","publicités ont")} été vues, soit environ ${avg} par jour. Le meilleur jour est ${fr(best.d)}, avec ${best.p} publicités. `;
+  if(rank.length)say+="Le classement de la semaine : "+rank.map((r,i)=>(i+1)+", "+r.n+" avec "+r.p+" publicités").join(" ; ")+". ";
+  say+=`La communauté compte ${pl(users,"inscrit","inscrits")}, dont ${pl(anon,"anonyme","anonymes")}. `;
+  if(al.length)say+="Alertes : "+al.join(" ; ")+". ";
+  say+="Tous les systèmes sont en ligne. Je reste à votre disposition, Monsieur.";
+  return{lines:L,say};
+}
+function speak(t){
+  if(!("speechSynthesis" in window))return;
+  speechSynthesis.cancel();
+  const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith("fr"));
+  (t.match(/[^.]+\.?/g)||[t]).forEach(p=>{const u=new SpeechSynthesisUtterance(p.trim());u.lang="fr-FR";u.rate=.95;u.pitch=.75;if(v)u.voice=v;speechSynthesis.speak(u)});
+}
+function showBrief(){
+  const r=summary();spoken=r.say;
+  $("bl").innerHTML=r.lines.map((l,i)=>`<div class="bl${l.h?" bh":""}" style="animation-delay:${i*.18}s">${esc(l.h||l)}</div>`).join("");
+  $("brief").hidden=false;speak(spoken);
+}
+$("enterBtn").onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel();$("brief").hidden=true;$("app").hidden=false;["s1","s2","s3"].forEach(i=>$(i).textContent=0);render();typeGreet()};
+$("again").onclick=()=>speak(spoken);
+function typeGreet(){
+  const h=new Date().getHours(),t=(h<18?"Bonjour":"Bonsoir")+", Monsieur. Tous les systèmes sont en ligne.",el=$("greet");
+  el.textContent="";el.classList.add("typing");let k=0;
+  const iv=setInterval(()=>{el.textContent=t.slice(0,++k);if(k>=t.length){clearInterval(iv);el.classList.remove("typing")}},35);
+}
+const tick=()=>{$("clock").textContent=new Date().toLocaleString("fr-FR")};tick();setInterval(tick,1000);
+$("day").onchange=()=>{who=null;render()};$("q").oninput=render;$("reload").onclick=load;
+</script>
+</body>
+</html>
